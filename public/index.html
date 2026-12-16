@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حارس — نظام التحقق بخطوتين 2FA</title>
+<meta name="theme-color" content="#1b8354">
+<link rel="preload" href="assets/nds/fonts/IBMPlexSansArabic-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/nds/css/icons.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+<header class="top">
+  <button type="button" id="menu" class="icon-btn" aria-label="القائمة" aria-controls="side"><i class="ic hgi-stroke hgi-menu-01" aria-hidden="true"></i></button>
+  <a class="brand" href="#home"><span class="brand-mark"><i class="ic hgi-stroke hgi-security-check" aria-hidden="true"></i></span><span><b>حارس 2FA</b><small>نظام التحقق بخطوتين</small></span></a>
+  <span class="logos">
+    <img class="logo" src="assets/jhti.png" alt="معهد جازان العالي للتدريب" width="160" height="42">
+    <img class="logo" src="assets/tvtc.png" alt="المؤسسة العامة للتدريب التقني والمهني" width="160" height="43">
+  </span>
+  <button type="button" id="theme" class="icon-btn" aria-label="تفعيل الوضع الداكن" title="الوضع الداكن"><i class="ic hgi-stroke hgi-moon-02" aria-hidden="true"></i></button>
+</header>
+<div class="layout">
+<aside class="side" id="side" aria-label="التنقل الرئيسي">
+  <p class="side-title">أقسام المشروع</p>
+  <nav><a href="#home" data-page="home"><i class="ic hgi-stroke hgi-home-01" aria-hidden="true"></i><span>الرئيسية</span></a><a href="#demo" data-page="demo"><i class="ic hgi-stroke hgi-security-check" aria-hidden="true"></i><span>النظام التجريبي</span></a><a href="#lab" data-page="lab"><i class="ic hgi-stroke hgi-clock-01" aria-hidden="true"></i><span>مختبر TOTP</span></a><a href="#settings" data-page="settings"><i class="ic hgi-stroke hgi-settings-02" aria-hidden="true"></i><span>الإعدادات</span></a></nav>
+</aside>
+<div class="wrap">
+  <main id="main" tabindex="-1">
+<div class="view" id="p-home" hidden>
+<div class="hero">
+  <div>
+    <p class="kicker">مشروع التخرج · دبلوم الأمن السيبراني — المستوى السابع</p>
+    <h1>كلمة المرور وحدها<br>لا تكفي</h1>
+    <p>نظام تحقق بخطوتين يعمل فعلياً مع Google Authenticator و Microsoft Authenticator.</p>
+    <a class="btn" href="#demo"><i class="ic hgi-stroke hgi-security-check" aria-hidden="true"></i> جرّب النظام</a> <a class="btn ghost" href="#lab"><i class="ic hgi-stroke hgi-clock-01" aria-hidden="true"></i> شاهد كيف يعمل</a>
+  </div>
+  <div class="phone-mock" aria-hidden="true"><i class="ic hgi-stroke hgi-smart-phone-01" aria-hidden="true"></i><b dir="ltr">482 913</b><small>يتغير كل 30 ثانية</small></div>
+</div>
+<div class="stats">
+  <div class="card"><b>30</b><span>ثانية عمر كل نافذة زمنية</span></div>
+  <div class="card"><b>600K</b><span>دورة PBKDF2 لكل كلمة مرور</span></div>
+  <div class="card"><b>256</b><span>بت مفتاح AES-GCM</span></div>
+  <div class="card"><b>6</b><span>رموز استرداد لمرة واحدة</span></div>
+</div>
+<div class="cards"><article class="card"><i class="ic hgi-stroke hgi-key-01" aria-hidden="true"></i><h3>سر مشفّر</h3><p>المفتاح السري لا يُخزن أبداً بنص صريح.</p></article><article class="card"><i class="ic hgi-stroke hgi-flash" aria-hidden="true"></i><h3>قفل متصاعد</h3><p>3 أخطاء ثم 30 ثانية، ثم 5 دقائق، ثم ساعة.</p></article><article class="card"><i class="ic hgi-stroke hgi-square-lock-password" aria-hidden="true"></i><h3>منع إعادة الاستخدام</h3><p>الرمز المقبول لا يُقبل مرة ثانية.</p></article><article class="card"><i class="ic hgi-stroke hgi-task-done-01" aria-hidden="true"></i><h3>سجل تدقيق</h3><p>كل حدث أمني مسجل بالوقت.</p></article></div>
+</div>
+<div class="view" id="p-demo" hidden>
+<ol class="stepper" id="stepper"><li><i class="ic hgi-stroke hgi-user-circle" aria-hidden="true"></i>تسجيل الدخول</li><li><i class="ic hgi-stroke hgi-smart-phone-01" aria-hidden="true"></i>تفعيل 2FA</li><li><i class="ic hgi-stroke hgi-key-01" aria-hidden="true"></i>التحقق</li><li><i class="ic hgi-stroke hgi-security-check" aria-hidden="true"></i>لوحة التحكم</li></ol>
+  <div id="alert" class="alert" role="alert" hidden></div>
+  <section id="s-login" hidden>
+  <div class="card narrow">
+    <h2 id="login-title">الخطوة 1: تسجيل الدخول</h2>
+    <form id="login-form">
+      <label>اسم المستخدم<input name="username" dir="ltr" autocomplete="username" required minlength="3" maxlength="32"></label>
+      <label>كلمة المرور<input name="password" type="password" dir="ltr" autocomplete="current-password" required minlength="8" maxlength="128"></label>
+      <div id="strength" hidden><progress id="strength-bar" max="100" value="0"></progress><small id="strength-text"></small></div>
+      <button id="login-btn"><i class="ic hgi-stroke hgi-login-01" aria-hidden="true"></i><span>دخول</span></button>
+    </form>
+    <button type="button" class="link" id="mode">إنشاء حساب جديد</button>
+    <div class="demo">
+      <button type="button" class="ghost" id="demo"><i class="ic hgi-stroke hgi-user-add-01" aria-hidden="true"></i>إنشاء حساب تجريبي مؤقت</button>
+      <p id="demo-hint" hidden>المستخدم: <code id="demo-user"></code><br>كلمة المرور: <code id="demo-pass"></code><br><small>يُحذف تلقائياً بعد ساعتين.</small></p>
+    </div>
+  </div>
+  </section>
+  <section id="s-setup" class="card" hidden>
+    <h2>الخطوة 2: إعداد وتفعيل 2FA</h2>
+    <div class="grid">
+      <div class="qr"><canvas id="qr" aria-label="رمز QR"></canvas></div>
+      <div>
+        <p>1. افتح Google Authenticator أو Microsoft Authenticator.</p>
+        <p>2. امسح الرمز، أو أدخل المفتاح يدوياً (نوع: يعتمد على الوقت):</p>
+        <code id="secret" class="secret"></code>
+        <form id="enable-form">
+          <label>3. أدخل أول رمز من التطبيق<input name="code" class="otp" dir="ltr" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" required></label>
+          <button><i class="ic hgi-stroke hgi-checkmark-circle-02" aria-hidden="true"></i>تحقق وفعّل</button>
+        </form>
+      </div>
+    </div>
+  </section>
+  <section id="s-codes" class="card narrow" hidden>
+    <h2>رموز الاسترداد الاحتياطية</h2>
+    <p>احفظها الآن، فلن تظهر مرة أخرى. كل رمز يُستخدم مرة واحدة.</p>
+    <ul id="codes" class="codes" dir="ltr"></ul>
+    <div class="row no-print">
+      <button type="button" id="copy" class="ghost"><i class="ic hgi-stroke hgi-copy-01" aria-hidden="true"></i>نسخ</button>
+      <button type="button" id="print" class="ghost"><i class="ic hgi-stroke hgi-printer" aria-hidden="true"></i>طباعة</button>
+      <button type="button" id="codes-done"><i class="ic hgi-stroke hgi-checkmark-circle-02" aria-hidden="true"></i>حفظتها، متابعة</button>
+    </div>
+  </section>
+  <section id="s-verify" class="card narrow" hidden>
+    <h2>الخطوة 3: التحقق بخطوتين</h2>
+    <form id="verify-form">
+      <label><span id="verify-label">أدخل الرمز من تطبيق المصادقة</span><input name="code" class="otp" dir="ltr" autocomplete="one-time-code" required></label>
+      <button><i class="ic hgi-stroke hgi-security-check" aria-hidden="true"></i>تحقق</button>
+    </form>
+    <div id="timer" class="timer"><progress id="bar" max="30"></progress><span><b id="left"></b> ثانية متبقية</span></div>
+    <button type="button" class="link" id="use-backup"><i class="ic hgi-stroke hgi-key-01" aria-hidden="true"></i><span>فقدت الهاتف؟ استخدم رمز استرداد</span></button>
+  </section>
+  <section id="s-dash" hidden>
+    <h2>الخطوة 4: لوحة التحكم الآمنة</h2>
+    <nav class="tabs">
+      <button type="button" data-tab="overview"><i class="ic hgi-stroke hgi-shield-user" aria-hidden="true"></i>الحالة</button>
+      <button type="button" data-tab="audit"><i class="ic hgi-stroke hgi-task-done-01" aria-hidden="true"></i>سجل التدقيق</button>
+      <button type="button" data-tab="inspect"><i class="ic hgi-stroke hgi-database" aria-hidden="true"></i>عارض التخزين الآمن</button>
+    </nav>
+    <div class="card" id="t-overview">
+      <p class="badge"><i class="ic hgi-stroke hgi-checkmark-circle-02" aria-hidden="true"></i>الحساب محمي بالتحقق بخطوتين</p>
+      <dl id="info"></dl>
+      <h3>إدارة 2FA</h3>
+      <form id="manage-form">
+        <p>تتطلب إعادة تأكيد الهوية.</p>
+        <label>كلمة المرور<input name="password" type="password" dir="ltr" required></label>
+        <label>رمز جديد من التطبيق<input name="code" class="otp" dir="ltr" inputmode="numeric" pattern="\d{6}" maxlength="6" required></label>
+        <div class="row">
+          <button name="op" value="regenerate"><i class="ic hgi-stroke hgi-refresh" aria-hidden="true"></i>رموز استرداد جديدة</button>
+          <button name="op" value="disable" class="danger"><i class="ic hgi-stroke hgi-cancel-circle" aria-hidden="true"></i>تعطيل 2FA</button>
+        </div>
+      </form>
+      <button type="button" id="logout" class="ghost"><i class="ic hgi-stroke hgi-logout-03" aria-hidden="true"></i>تسجيل الخروج</button>
+    </div>
+    <div class="card" id="t-audit" hidden>
+      <table><thead><tr><th>التاريخ والوقت</th><th>الحدث</th></tr></thead><tbody id="audit"></tbody></table>
+    </div>
+    <div class="card" id="t-inspect" hidden>
+      <p>هذا ما هو محفوظ فعلياً لحسابك: لا توجد كلمة مرور ولا مفتاح سري ولا رمز استرداد بنص صريح.</p>
+      <pre id="inspect" dir="ltr"></pre>
+    </div>
+  </section>
+  <button type="button" id="reset" class="ghost"><i class="ic hgi-stroke hgi-refresh" aria-hidden="true"></i>إعادة تهيئة التجربة</button>
+</div>
+<div class="view" id="p-lab" hidden>
+<h2 class="page-title"><span class="title-ic"><i class="ic hgi-stroke hgi-clock-01" aria-hidden="true"></i></span>مختبر TOTP الحي</h2>
+<p class="note">مفتاح تدريبي يُولَّد في متصفحك فقط، ولا علاقة له بأي حساب. امسحه بتطبيق المصادقة وقارن الرمزين.</p>
+<div class="split">
+  <div class="card center"><canvas id="lab-qr" aria-label="رمز QR تدريبي"></canvas><code id="lab-secret" class="secret"></code><button type="button" id="lab-new" class="ghost"><i class="ic hgi-stroke hgi-refresh" aria-hidden="true"></i>مفتاح جديد</button></div>
+  <div class="card">
+    <ol class="flow">
+      <li><b>الزمن ÷ 30</b><code id="lab-counter"></code></li>
+      <li><b>HMAC-SHA1(المفتاح، العداد)</b><code id="lab-hmac"></code></li>
+      <li><b>موضع الاقتطاع (آخر 4 بت)</b><code id="lab-offset"></code></li>
+      <li><b>31 بت ابتداءً من الموضع</b><code id="lab-bin"></code></li>
+      <li><b>باقي القسمة على مليون</b><output id="lab-code" dir="ltr"></output></li>
+    </ol>
+    <progress id="lab-bar" max="30"></progress>
+  </div>
+</div>
+</div>
+<div class="view" id="p-settings" hidden>
+<h2 class="page-title"><span class="title-ic"><i class="ic hgi-stroke hgi-settings-02" aria-hidden="true"></i></span>الإعدادات</h2>
+<section class="card set-group">
+  <h3 class="set-h"><i class="ic hgi-stroke hgi-paint-board" aria-hidden="true"></i>المظهر</h3>
+  <div class="set-row"><div class="set-txt"><b id="l-dark">الوضع الداكن</b><small>ألوان داكنة مريحة للعين في الإضاءة المنخفضة</small></div><label class="switch"><input type="checkbox" id="set-dark" role="switch"><span class="track" aria-hidden="true"></span></label></div>
+  <div class="set-row"><div class="set-txt"><b id="l-size">حجم الخط</b><small>تكبير النصوص في كل الصفحات</small></div><div class="seg" role="radiogroup" aria-labelledby="l-size"><button type="button" role="radio" data-size="normal">عادي</button><button type="button" role="radio" data-size="large">كبير</button><button type="button" role="radio" data-size="xlarge">أكبر</button></div></div>
+  <div class="set-row"><div class="set-txt"><b id="l-motion">تقليل الحركة</b><small>إيقاف الحركات والانتقالات في الواجهة</small></div><label class="switch"><input type="checkbox" id="set-motion" role="switch"><span class="track" aria-hidden="true"></span></label></div>
+</section>
+<section class="card set-group">
+  <h3 class="set-h"><i class="ic hgi-stroke hgi-shield-user" aria-hidden="true"></i>أمان الحساب</h3>
+  <div id="set-guest" class="set-empty"><i class="ic hgi-stroke hgi-square-lock-password" aria-hidden="true"></i><p>سجّل الدخول من «النظام التجريبي» لعرض إعدادات حسابك.</p><a class="btn" href="#demo"><i class="ic hgi-stroke hgi-login-01" aria-hidden="true"></i>الذهاب لتسجيل الدخول</a></div>
+  <div id="set-account" hidden>
+    <div class="set-row"><div class="set-txt"><b>المستخدم</b><small>اسم الدخول للحساب الحالي</small></div><code id="set-user"></code></div>
+    <div class="set-row"><div class="set-txt"><b>التحقق بخطوتين</b><small>تطبيق مصادقة يعتمد على الوقت (TOTP)</small></div><span class="tag ok" id="set-2fa">مفعّل</span></div>
+    <div class="set-row"><div class="set-txt"><b>رموز الاسترداد المتبقية</b><small>كل رمز يُستخدم مرة واحدة فقط</small></div><b id="set-backup" class="set-num"></b></div>
+    <div class="set-row"><div class="set-txt"><b>انتهاء الجلسة</b><small>تنتهي الجلسة تلقائياً بعد 30 دقيقة</small></div><span id="set-session"></span></div>
+    <div class="set-row"><div class="set-txt"><b>إدارة التحقق بخطوتين</b><small>رموز استرداد جديدة أو تعطيل 2FA، وتتطلب كلمة المرور ورمزاً جديداً</small></div><a class="btn ghost" href="#demo" data-open-tab="overview"><i class="ic hgi-stroke hgi-shield-user" aria-hidden="true"></i>لوحة التحكم</a></div>
+    <div class="set-row"><div class="set-txt"><b>سجل التدقيق</b><small>كل محاولات الدخول والأحداث الأمنية بالوقت</small></div><a class="btn ghost" href="#demo" data-open-tab="audit"><i class="ic hgi-stroke hgi-task-done-01" aria-hidden="true"></i>عرض السجل</a></div>
+  </div>
+</section>
+<section class="card set-group">
+  <h3 class="set-h"><i class="ic hgi-stroke hgi-database-01" aria-hidden="true"></i>البيانات</h3>
+  <div class="set-row"><div class="set-txt"><b>إعادة ضبط التفضيلات</b><small>إرجاع المظهر وحجم الخط والحركة إلى الوضع الافتراضي</small></div><button type="button" class="ghost" id="set-clear"><i class="ic hgi-stroke hgi-refresh" aria-hidden="true"></i>إعادة الضبط</button></div>
+</section>
+</div>
+  </main>
+  <footer>إعداد: أميرة محمد كفحي وأغاريد محمد كفحي · إشراف: أ. خلود القاضي · 1448هـ / 2026م</footer>
+</div>
+</div>
+<script src="vendor/qrcode.js"></script>
+<script src="app.js"></script>
+<script src="pages.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>

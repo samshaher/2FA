@@ -1,0 +1,7 @@
+{
+  "name": "haris-2fa",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": "22.x" },
+  "scripts": { "start": "node dev.js", "test": "node --test test/app.test.js" }
+}
